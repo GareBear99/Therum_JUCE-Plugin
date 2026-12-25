@@ -18,7 +18,7 @@ public:
     // feel immediate and slow enough to kill zipper noise on cutoff/gain.
     void prepare(double sampleRate, float timeConstantMs = 10.0f)
     {
-        sr = sampleRate > 0.0 ? sampleRate : 44100.0;
+        sr = (sampleRate > 0.0 && sampleRate < 1.0e7) ? sampleRate : 44100.0;
         const float tauSeconds = timeConstantMs * 0.001f;
         coeff = 1.0f - std::exp(-1.0f / (float)(tauSeconds * sr));
         initialised = false;
@@ -26,6 +26,8 @@ public:
 
     void setTarget(float newTarget)
     {
+        if (!std::isfinite(newTarget))
+            return; // keep the last good target; NaN would stick forever
         target = newTarget;
         if (!initialised)
         {
@@ -37,6 +39,8 @@ public:
     // Snap the current value (use on prepare, or when a jump is wanted).
     void setValueImmediate(float newValue)
     {
+        if (!std::isfinite(newValue))
+            return;
         value = newValue;
         target = newValue;
         initialised = true;

@@ -16,7 +16,17 @@
 # verify with `make check` in Therum-Core-Engine/Tests/.
 
 cmake_minimum_required(VERSION 3.22)
-project(Therum VERSION 0.1.0)
+
+# Catalina logically safe, always (Gary standing rule): deployment
+# target and universal architectures must be set before project().
+if(APPLE AND NOT DEFINED CMAKE_OSX_DEPLOYMENT_TARGET)
+    set(CMAKE_OSX_DEPLOYMENT_TARGET "10.15" CACHE STRING "macOS deployment target")
+endif()
+if(APPLE AND NOT DEFINED CMAKE_OSX_ARCHITECTURES)
+    set(CMAKE_OSX_ARCHITECTURES "x86_64;arm64" CACHE STRING "macOS architectures")
+endif()
+
+project(Therum VERSION 1.0.0)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -33,16 +43,22 @@ juce_add_plugin(Therum
     BUNDLE_ID "com.garebear99.therum"
     PLUGIN_MANUFACTURER_CODE "GB99"
     PLUGIN_CODE "Thrm"
-    FORMATS VST3 AU
+    FORMATS VST3 AU Standalone
     IS_SYNTH TRUE
     NEEDS_MIDI_INPUT TRUE
     NEEDS_MIDI_OUTPUT FALSE
     IS_MIDI_EFFECT FALSE
     EDITOR_WANTS_KEYBOARD_FOCUS FALSE
-    COPY_PLUGIN_AFTER_BUILD TRUE
+    COPY_PLUGIN_AFTER_BUILD FALSE
+    COMPANY_WEBSITE "https://github.com/GareBear99/Therum_JUCE-Plugin"
+    DESCRIPTION "Therum free wavetable synthesizer"
+    # Prevents the VST3 manifest helper hanging Windows CI (FreeEQ8 lesson).
+    VST3_AUTO_MANIFEST FALSE
 )
 
-# All 42 .cpp files in the repo (Core + DSP + Mascot + Preset + UI).
+# Core + DSP + Mascot + Preset sources. The Therum-UI-Editor panels/
+# attachments are dead code (the editor is TherumPluginEditor) and are
+# no longer compiled; the files stay in the tree for reference.
 # Paths are relative to the repo root and span both split trees.
 target_sources(Therum PRIVATE
     Therum-Core-Engine/Source/Core/TherumPluginProcessor.cpp
@@ -79,18 +95,6 @@ target_sources(Therum PRIVATE
     Therum-Core-Engine/Source/Preset/PresetState.cpp
     Therum-Core-Engine/Source/Preset/PresetTagModel.cpp
 
-    Therum-UI-Editor/Source/UI/Panels/BrowserPanel.cpp
-    Therum-UI-Editor/Source/UI/Panels/DiagnosticsPanel.cpp
-    Therum-UI-Editor/Source/UI/Panels/FilterPanel.cpp
-    Therum-UI-Editor/Source/UI/Panels/FxPanel.cpp
-    Therum-UI-Editor/Source/UI/Panels/MascotPanel.cpp
-    Therum-UI-Editor/Source/UI/Panels/MatrixPanel.cpp
-    Therum-UI-Editor/Source/UI/Panels/ModPanel.cpp
-    Therum-UI-Editor/Source/UI/Panels/OscPanel.cpp
-    Therum-UI-Editor/Source/UI/Panels/SplashPanel.cpp
-    Therum-UI-Editor/Source/UI/Panels/TopBarPanel.cpp
-    Therum-UI-Editor/Source/UI/TherumAttachments.cpp
-    Therum-UI-Editor/Source/UI/Visualizers/BootBarView.cpp
 )
 
 # Cross-tree includes resolve through these two roots, e.g. the editor

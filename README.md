@@ -6,6 +6,23 @@
 >
 > 🎵 [Awesome Audio](https://github.com/GareBear99/awesome-audio-plugins-dev) — (FREE) Awesome Audio Dev List
 
+
+## DOWNLOAD NOW — Therum v1.0.0 (free)
+
+Website: https://garebear99.github.io/Therum_JUCE-Plugin/ ·
+Release: https://github.com/GareBear99/Therum_JUCE-Plugin/releases/tag/v1.0.0
+
+- **macOS 10.15 Catalina or later, Intel + Apple silicon (universal):**
+  `Therum-v1.0.0-macOS.dmg` — VST3 / AU / Standalone
+- **Windows 10 or later (x86_64):** `Therum-v1.0.0-Windows.zip` — VST3 / Standalone
+- **Linux (x86_64):** `Therum-v1.0.0-Linux.tar.gz` — VST3 / Standalone
+- `SHA256SUMS.txt` beside the downloads — verify before installing.
+
+Free forever, no activation, no licence key, no account. Builds are
+unsigned and not notarized: macOS right-click Therum.app → Open (or
+Privacy & Security → Allow); Windows SmartScreen → More info → Run
+anyway. Install paths are in `INSTALL.txt` inside each artefact.
+
 # THERUM — Flagship Synthesizer
 
 
@@ -160,7 +177,7 @@ Therum builds as:
 
 • **VST3** — built (first compiled 2026-11-07)  
 • **AU** — built (first compiled 2026-11-07), loads in Ableton Live 12 Lite  
-• Standalone (optional — not built)
+• Standalone — in the CMake formats list (2026-12-22)
 
 Target hosts:
 
@@ -176,7 +193,24 @@ Target hosts:
 
 **Therum JUCE is the FREE version** (Gary's model, 2026-11-07). **Therum iPlug2 is the FULL / PRO version**, built in parallel, mirroring the free version's progress plus its pro features.
 
-Current state (2026-11-07, local HEAD `41779a9` / `origin/main` `a7059b8`, this doc update on top, unpushed):
+Serum-exact free JUCE update (2026-12-23, local, unpushed, nothing released):
+
+• **Editor:** Serum-exact grid in the original Therum HTML colours (#050816, #13192c, #00f6ff, #ff4fd8, #8b5cf6, #ff8c46, #eef4ff): OSC/MIX/FX/MATRIX/GLOBAL plus magenta REACTOR ADD-ON, SUB/NOISE, OSC A/B 3D wavetable lines emerging toward the viewer, exact Serum knob rows, FILTER 1, macros, ENV 1/2, LFO 1, VELO/VOICING and keyboard strip. Every existing APVTS parameter is wired; Serum slots without an engine parameter are dimmed/disabled and labelled, never fake. Living Reactor is an add-on tab (harmonic constellation, Genome Breeder preview, ARC Guard targets), not a replacement for the Serum frame. VM Standalone build exit 0 and all six pages snapshot/eye-checked; Ableton AU/VST3 materialization on Gary's Intel Mac is still the release gate.
+• **Release gates measured:** core 107,463 + voicefilter 123 + morph 57 + envelope 10 + comb/formant 705,619 + release 41 checks pass; modern 23/24, failing only extreme-patch CPU (240–272% of one shared VM core; typical patch 62%). ARC wavetable alias/NMR now PASS (0 peaks above −80 dBFS floor at 997 Hz; naive control still fails). Zero latency, exact silence/tail flush, garbage-state rejection, bit-exact block invariance 1/64/512/4096, 8–192 kHz finite.
+• **Free positioning:** Therum JUCE is free with no price, gating, activation or payment step. Therum iPlug2 remains the full/pro structure; no Pro price or activation model has been decided.
+• **Still honest limits:** 4 built-in wavetable frames and no library/browser; granular/spectral silent placeholders and sample engine unwired; one filter, Env1/2 + one LFO hardwired routes, two macros, no preset library, no MPE/arp, Ultra quality currently equals Standard, extreme CPU and Mac/Ableton/signing/notarization/Gary ear-eye gates remain. Version 0.2.0, no LICENSE yet (JUCE licence decision is Gary's).
+
+Modern engine update (2026-12-22, local, unpushed, nothing released):
+
+• **Stereo modern voice:** osc A/B each 1–7 unison copies with detune, stereo spread, pan, octave; phase warp (Bend/Sync/PWM/Asym/Flip, amount 0 = identity); cross-oscillator FM (B→A phase modulation) and ring modulation; sub sine (−1 octave) and stereo noise — the previously dead level/detune/sub/noise parameters now reach audio.
+• **Modulation:** Env2 and a 5-shape LFO (sine/triangle/saw/square/S&H) routed to cutoff, wavetable position and pitch; velocity and keytrack to cutoff; Macro 1 → cutoff, Macro 2 → FM/warp. Filter resonance now drives SVF Q as well as ladder/comb/formant; filter drive wired.
+• **Real global FX:** tanh distortion, stereo chorus, ping-pong delay and Freeverb-style reverb, applied once on the summed voices so tails ring after release (the old per-voice FX only attenuated). Mix 0 skips each module.
+• **Performance:** sample-accurate MIDI, pitch bend (±2 st), sustain pedal, mod wheel vibrato, mono legato with glide and held-note stack, DC blocker, stereo limiter.
+• **Historical measured (2026-12-22, superseded above):** test_modern 24/24 (unison stereo correlation 0.53, FM/warp/sub/noise/modulation/FX-tail/glide/bend/sustain all measured on renders; extreme patch 16 voices × 14 oscillators + FX = 74% of one VM core). Full suite: core 97,054 + voicefilter 123 + morph 57 + envelope 10 + comb/formant 705,619 + modern 24 checks, 0 failures. Demo render: `Therum-Core-Engine/Tests/therum_modern_demo.wav` (14 s, peak 0.608, RMS 0.101), measured in ARC Audio Bench (`test_therum_modern.py`, 3/3).
+• **Historical limits (2026-12-22, superseded above):** editor window has still never been verified materializing in Ableton Live (minimal-editor flag + resizable editor await the Mac test — do not claim it works); wavetable bank is still 4 built-in frames (import exists, no library/editor yet); granular/spectral/sample engines still return 0; no preset library; alias floor −45.8 dBFS worst / −33.2 dB ASR at 997 Hz does not yet meet the ARC Bench −60/−40 thresholds; ladder runs 1× in the voice.
+• **Build:** CMake pins macOS deployment target 10.15 and universal x86_64+arm64 (Catalina-safe by construction; binary minos check still owed on the Mac), CPU-only UI/DSP, no GPU. Version 0.2.0.
+
+Earlier state (2026-11-07, local HEAD `41779a9` / `origin/main` `a7059b8`, this doc update on top, unpushed):
 
 • **Builds — first time ever as a plugin:** VST3 + AU, Release, exit 0 (2026-11-07, commit `a7059b8`).
 • **Loads in Ableton Live 12 Lite** (AU + VST3 both load; VST3 exposes all 27 parameters). CPU 1% → 2–3%.

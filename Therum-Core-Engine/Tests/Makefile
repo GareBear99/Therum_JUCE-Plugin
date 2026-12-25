@@ -10,7 +10,7 @@
 # That is the point: a passing build proves the core is framework-free.
 
 CXX ?= g++
-CXXFLAGS ?= -std=c++17 -O2 -Wall -Wextra
+CXXFLAGS ?= -std=c++17 -O2 -Wall -Wextra -pthread
 
 DSP_DIR = ../Source/DSP
 DSP_SRCS = \
@@ -23,6 +23,11 @@ DSP_SRCS = \
 	$(DSP_DIR)/Filters/MoogLadderFilter.cpp \
 	$(DSP_DIR)/Filters/DualFilter.cpp \
 	$(DSP_DIR)/Modulation/EnvelopeGenerator.cpp \
+	$(DSP_DIR)/Modulation/LfoGenerator.cpp \
+	$(DSP_DIR)/Oscillators/NoiseOscillator.cpp \
+	$(DSP_DIR)/Oscillators/GranularOscillator.cpp \
+	$(DSP_DIR)/Oscillators/SpectralOscillator.cpp \
+	$(DSP_DIR)/Oscillators/SampleOscillator.cpp \
 	$(DSP_DIR)/Voicing/TherumVoice.cpp \
 	$(DSP_DIR)/Voicing/VoiceManager.cpp \
 	$(DSP_DIR)/FX/FxRack.cpp
@@ -86,11 +91,60 @@ decramp: test_decramping
 moog: test_moogladder
 	./test_moogladder
 
-test: check test_core test_voicefilter test_morph test_envelope
+test_combformant: test_combformant.cpp $(DSP_SRCS)
+	$(CXX) $(CXXFLAGS) -o $@ test_combformant.cpp $(DSP_SRCS)
+
+test_modern: test_modern.cpp $(DSP_SRCS)
+	$(CXX) $(CXXFLAGS) -o $@ test_modern.cpp $(DSP_SRCS)
+
+# Release gate: silence, garbage-state survival/recovery, block
+# invariance, sample rates, onset latency, table import, filter
+# corners, typical CPU.
+test_release: test_release.cpp $(DSP_SRCS)
+	$(CXX) $(CXXFLAGS) -o $@ test_release.cpp $(DSP_SRCS)
+
+# Transport + engines gate: triple-atomic snapshot, SPSC ring and
+# deca pointer swap under concurrent load; editor
+# open/closed/resized/stalled/reopened bit-identical renders; FDN
+# reverb decay; granular/spectral/sample engines; spectral morph
+# built off the audio thread with peak compensation; extreme CPU.
+test_transport: test_transport.cpp $(DSP_SRCS)
+	$(CXX) $(CXXFLAGS) -o $@ test_transport.cpp $(DSP_SRCS)
+
+# Integration gate: DSP interface consumption (banks, extension
+# knobs, per-voice ENV3/4+LFO2-6, transport, extremes, CPU).
+test_integration: test_integration.cpp $(DSP_SRCS)
+	$(CXX) $(CXXFLAGS) -o $@ test_integration.cpp $(DSP_SRCS)
+
+integration: test_integration
+	./test_integration
+
+transport: test_transport
+	./test_transport
+	./test_integration
+
+release: test_release
+	./test_release
+
+modern: test_modern
+	./test_modern
+
+render_modern_demo: render_modern_demo.cpp $(DSP_SRCS)
+	$(CXX) $(CXXFLAGS) -o $@ render_modern_demo.cpp $(DSP_SRCS)
+
+demo: render_modern_demo
+	./render_modern_demo therum_modern_demo.wav
+
+test: check test_core test_voicefilter test_morph test_envelope test_combformant test_modern test_release test_transport test_integration
 	./test_core
 	./test_voicefilter
 	./test_morph
 	./test_envelope
+	./test_combformant
+	./test_release
+	./test_modern
+	./test_transport
+	./test_integration
 
 # The voice filter test (paper section 4.5, ladder wired into the
 # voice at 1x): ladder equivalence, SVF unchanged, the 1x cutoff
@@ -115,6 +169,7 @@ morph: test_morph
 # over ~10 ms), and the 10/120/0.75/220 ms default.
 envelope: test_envelope
 	./test_envelope
+	./test_combformant
 
 clean:
-	rm -f test_core render_wavetable test_decramping test_voicefilter test_morph test_envelope
+	rm -f test_modern test_release test_combformant test_core render_wavetable test_decramping test_voicefilter test_morph test_envelope test_transport test_integration

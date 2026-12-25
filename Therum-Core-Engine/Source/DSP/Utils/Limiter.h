@@ -18,7 +18,7 @@ class Limiter
 public:
     void prepare(double sampleRate, float releaseMs = 100.0f)
     {
-        sr = sampleRate > 0.0 ? sampleRate : 44100.0;
+        sr = (sampleRate > 0.0 && sampleRate < 1.0e7) ? sampleRate : 44100.0;
         const float tauSeconds = releaseMs * 0.001f;
         releaseCoeff = 1.0f - std::exp(-1.0f / (float)(tauSeconds * sr));
         gain = 1.0f;
@@ -27,13 +27,17 @@ public:
     // Linear threshold, e.g. 0.99 keeps the output just below full scale.
     void setThreshold(float linearThreshold)
     {
-        threshold = std::clamp(linearThreshold, 0.01f, 1.0f);
+        threshold = std::isfinite(linearThreshold) ? std::clamp(linearThreshold, 0.01f, 1.0f) : 0.99f;
     }
 
     float getThreshold() const { return threshold; }
 
     float process(float x)
     {
+        if (!std::isfinite(x))
+            x = 0.0f; // never let a NaN sample reach the host / stick the gain
+        if (!std::isfinite(gain))
+            gain = 1.0f;
         const float absx = std::fabs(x);
         if (absx > threshold && absx > 0.0f)
         {

@@ -13,7 +13,7 @@
 // Persistence: the parameter store keeps the choice by its index,
 // so a saved index restores the same type on load — typeFromIndex
 // is a pure function of the index, and indexFromType is its exact
-// inverse for the five selectable types. The host-side save/restore
+// inverse for the selectable types. The host-side save/restore
 // round-trip itself is verified on the Mac build check, not here:
 // the headless rig cannot instantiate the processor.
 //
@@ -27,12 +27,11 @@
 
 namespace TherumFilterChoice
 {
-    // The five selectable types, in choice order. Comb / Formant
-    // are in the enum but not implemented (VoiceFilter keeps the
-    // current type for them), so they have no label and no index.
-    inline constexpr std::array<const char*, 5> labels =
-        { "Low Pass", "High Pass", "Band Pass", "Notch", "Ladder" };
-    inline constexpr int count = 5;
+    // Seven selectable types. Comb/Formant appended 2026-12-17 at
+    // indices 5/6 so saved preset indices 0-4 keep their meaning.
+    inline constexpr std::array<const char*, 7> labels =
+        { "Low Pass", "High Pass", "Band Pass", "Notch", "Ladder", "Comb", "Formant" };
+    inline constexpr int count = 7;
     inline constexpr int defaultIndex = 0; // Low Pass: the shipped voice filter
 
     // Maps a choice index to the voice filter type. Any out-of-range
@@ -45,12 +44,14 @@ namespace TherumFilterChoice
             case 2: return TherumFilterType::BandPass;
             case 3: return TherumFilterType::Notch;
             case 4: return TherumFilterType::Ladder;
+            case 5: return TherumFilterType::Comb;
+            case 6: return TherumFilterType::Formant;
             case 0:
             default: return TherumFilterType::LowPass;
         }
     }
 
-    // Inverse of typeFromIndex for the five selectable types.
+    // Inverse of typeFromIndex for the selectable types.
     // Comb / Formant have no choice index: -1.
     inline int indexFromType(TherumFilterType t)
     {
@@ -61,6 +62,8 @@ namespace TherumFilterChoice
             case TherumFilterType::BandPass: return 2;
             case TherumFilterType::Notch:    return 3;
             case TherumFilterType::Ladder:   return 4;
+            case TherumFilterType::Comb:     return 5;
+            case TherumFilterType::Formant:  return 6;
             default: return -1;
         }
     }

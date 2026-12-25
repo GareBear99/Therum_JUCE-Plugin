@@ -43,4 +43,7 @@ private:
     std::unique_ptr<SliderAttachment> delayMixAttachment;
     std::unique_ptr<SliderAttachment> reverbMixAttachment;
     std::unique_ptr<SliderAttachment> distMixAttachment;
+    std::unique_ptr<SliderAttachment> oscBWtPosAttachment;
+    std::unique_ptr<SliderAttachment> fmAttachment;
+    std::unique_ptr<SliderAttachment> unisonAAttachment;
 };

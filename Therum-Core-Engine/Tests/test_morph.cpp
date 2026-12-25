@@ -178,6 +178,12 @@ static std::vector<float> renderVoice(float wtPosA, float wtPosB,
     vm.setMorphA(modeA, phaseA);
     vm.setMorphB(modeB, phaseB);
     vm.noteOn(69, 1.0f);
+    // Spectral frames are built off the audio thread; prime and
+    // service them synchronously so the render is deterministic
+    // (the realtime path crossfades in from the blend instead,
+    // exercised by section (e)).
+    if (modeA == MorphMode::Spectral || modeB == MorphMode::Spectral)
+        vm.primeMorphAndService(wtPosA, wtPosB);
     const int n = (int)(seconds * kSr);
     std::vector<float> out((size_t)n);
     for (int i = 0; i < n; ++i)
@@ -301,6 +307,7 @@ int main()
             o.setMorphMode(m);
             o.setMorphPhase(p);
             o.setPosition(0.5f);
+            o.serviceMorph(); // off-audio build, then render
             return renderOsc(o, n);
         };
         const std::vector<float> outNone = renderMode(MorphMode::Spectral, MorphPhase::None);
@@ -373,6 +380,7 @@ int main()
             o.setMorphMode(m);
             o.setMorphPhase(MorphPhase::None);
             o.setPosition(0.5f);
+            o.serviceMorph();
             std::vector<float> out = renderOsc(o, (int)kSr);
             return std::make_pair(out, o.getMorphRecomputeCount());
         };
@@ -458,6 +466,7 @@ int main()
         vm.setMorphA(TherumMorphChoice::modeFromIndex(1), TherumMorphChoice::phaseFromIndex(2));
         vm.setMorphB(TherumMorphChoice::modeFromIndex(1), TherumMorphChoice::phaseFromIndex(2));
         vm.noteOn(69, 1.0f);
+        vm.primeMorphAndService(0.5f, 0.5f);
         std::vector<float> out((size_t)kSr);
         for (int i = 0; i < (int)kSr; ++i)
             out[(size_t)i] = vm.renderMixed(18000.0f, 0.15f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.5f, 0.5f);
@@ -491,6 +500,8 @@ int main()
         {
             o.setPosition(0.5f);
             (void)o.process();
+            if ((i & 63) == 0)
+                o.serviceMorph(); // the background worker's job
         }
         const int fixedCount = o.getMorphRecomputeCount();
         // Moving position for 0.1 s: the frame must track the glide.
@@ -498,6 +509,8 @@ int main()
         {
             o.setPosition(0.5f + 0.5f * (float)i / (float)(kSr * 0.1));
             (void)o.process();
+            if ((i & 63) == 0)
+                o.serviceMorph();
         }
         const int movingCount = o.getMorphRecomputeCount() - fixedCount;
         std::printf("  fixed position 1 s: %d rebuild(s); moving 0.1 s: %d rebuild(s)\n",

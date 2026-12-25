@@ -466,6 +466,7 @@ static double aliasRatioDb(WavetableOscillator& osc, float f0, double sr)
     const int n = 16384;
     std::vector<float> tail((size_t)n);
     osc.setFrequency(f0);
+    osc.serviceMorph(); // off-audio morph build (no-op in crossfade)
     osc.resetPhase();
     for (int i = 0; i < total; ++i)
     {
@@ -566,10 +567,17 @@ static void testMipmaps()
         if (mips.levels[(size_t)i].maxHarmonic == 512)
             idx512 = i;
     CHECK(idx512 >= 0);
-    CHECK(osc.getMipHi() == idx512 && osc.getMipAlpha() == 1.0f);
+    // Guard band (2026-12-23): selection runs on kAllowed / 2^(1/4)
+    // = 430.5 here, so the pair is (K=431, K=362) with alpha ~0.007:
+    // the K=512 level (whose top harmonic sits exactly at Nyquist)
+    // is already fully faded out, and K=431 is nearly pure. The
+    // brighter level always finishes fading BEFORE its top harmonic
+    // crosses Nyquist; that removes the crossfade alias share.
+    CHECK(osc.getMipLo() == idx512 + 1 && osc.getMipHi() == idx512 + 2
+          && osc.getMipAlpha() < 0.05f);
 
-    // Between levels: f0 giving kAllowed = 400 sits between the K=431
-    // and K=362 levels, so the blend is strictly inside (0, 1).
+    // Between levels: f0 giving kAllowed = 400 (guarded: 336) sits
+    // between the K=362 and K=305 levels, blend strictly inside (0, 1).
     osc.setFrequency(44100.0f / (2.0f * 400.0f));
     CHECK(osc.getMipAlpha() > 0.0f && osc.getMipAlpha() < 1.0f);
     CHECK(osc.getMipLo() >= 0 && osc.getMipHi() == osc.getMipLo() + 1);
@@ -579,13 +587,12 @@ static void testMipmaps()
     // selection is pure the K=19 level — no crossfade contribution, no
     // harmonic above 19 exists. The mipped render must be essentially
     // alias-free (only window leakage remains), far below the naive.
-    // (b) 997 Hz (the Bench's frequency): here the crossfade holds a
-    // ~24% share of the K=23 level, and harmonic 23 folds — so the
-    // mipped render is better than naive but not alias-free. That is
-    // the crossfade trade, documented in the oscillator, and the bound
-    // here is the measured one (10 dB), not the 20 dB the pure case
-    // shows. The Bench's alias test measures -15.8 dB ASR for the
-    // naive 997 Hz saw; the naive number below should land near it.
+    // (b) 997 Hz (the Bench's frequency): with the guard band the
+    // crossfade completes before any kept harmonic crosses Nyquist,
+    // so this case is now held to the same alias-free standard as
+    // the pure case (before the guard it measured -32.1 dB here and
+    // ARC NMR +23.31 dB — a FAIL). Bound: 25 dB cleaner than naive
+    // and below -40 dB absolute; measured value printed above.
     WavetableOscillator naive;
     naive.prepare(44100.0);
     WavetableBank naiveBank;
@@ -605,7 +612,8 @@ static void testMipmaps()
                 naiveDb, mipDb);
     CHECK(mipPure < -40.0);              // essentially alias-free
     CHECK(mipPure < naivePure - 20.0);   // at least 20 dB cleaner
-    CHECK(mipDb < naiveDb - 10.0);       // crossfade case, measured bound
+    CHECK(mipDb < naiveDb - 25.0);       // guard-band crossfade case
+    CHECK(mipDb < -40.0);                // essentially alias-free at 997 Hz too
 }
 
 // Amplitudes of harmonics 1..3 of a rendered oscillator tone, measured
@@ -620,6 +628,7 @@ static void harmonicAmps(WavetableOscillator& osc, double sr,
     const int n = 4096;
     std::vector<float> buf((size_t)n);
     osc.setFrequency((float)f0);
+    osc.serviceMorph(); // off-audio morph build (no-op in crossfade)
     osc.resetPhase();
     for (int i = 0; i < n; ++i)
         buf[(size_t)i] = osc.process();
@@ -662,23 +671,25 @@ static void testSpectralMorph()
     osc.setBank(&bank);
     osc.setMorphMode(WavetableOscillator::MorphMode::Spectral);
     osc.setPosition(0.5f);
-    // Throttle first, while the rebuild counter is fresh: the first
-    // sample builds the frame; a position change then rebuilds only
-    // after 32 samples have passed, and only once.
+    // Off-audio build first, while the rebuild counter is fresh:
+    // process() alone never builds the frame (the crossfade
+    // fallback sounds); serviceMorph() builds it exactly once per
+    // posted request, and a settled position posts nothing.
     (void)osc.process();
+    CHECK(osc.getMorphRecomputeCount() == 0); // process never rebuilds
+    CHECK(osc.serviceMorph());
     CHECK(osc.getMorphRecomputeCount() == 1);
     osc.setPosition(0.75f);
-    for (int i = 0; i < 16; ++i)
+    for (int i = 0; i < 32; ++i)
         (void)osc.process();
-    CHECK(osc.getMorphRecomputeCount() == 1); // throttled
-    for (int i = 0; i < 16; ++i)
-        (void)osc.process();
-    CHECK(osc.getMorphRecomputeCount() == 2); // rebuilt at 32
+    CHECK(osc.getMorphRecomputeCount() == 1); // pending, not built in process
+    CHECK(osc.serviceMorph());
+    CHECK(osc.getMorphRecomputeCount() == 2); // built by the service call
     for (int i = 0; i < 100; ++i)
         (void)osc.process();
-    CHECK(osc.getMorphRecomputeCount() == 2); // not dirty anymore
-    // Back to 0.5 for the spectrum measurement (rebuilds immediately —
-    // the frame has been still for 100 samples).
+    CHECK(!osc.serviceMorph()); // settled: nothing pending
+    CHECK(osc.getMorphRecomputeCount() == 2);
+    // Back to 0.5 for the spectrum measurement.
     osc.setPosition(0.5f);
     double a1 = 0, a2 = 0, a3 = 0;
     harmonicAmps(osc, sr, a1, a2, a3);
@@ -724,6 +735,7 @@ static void testSpectralMorph()
     za.setMorphPhase(WavetableOscillator::MorphPhase::ZeroAll);
     za.setPosition(0.5f);
     za.setFrequency((float)(sr / 128.0));
+    za.serviceMorph();
     za.resetPhase();
     std::vector<float> cycle(128);
     for (int i = 0; i < 128; ++i)

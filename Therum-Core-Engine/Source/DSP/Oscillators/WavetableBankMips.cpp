@@ -41,9 +41,16 @@ std::vector<int> buildLadder()
 
 int levelLength(int maxHarmonic)
 {
+    // Minimum 512 samples: decimating to the smallest power of two
+    // >= 2K left the high-pitch levels as 64-sample tables, and
+    // Hermite interpolation of near-table-Nyquist content generated
+    // alias images louder than the harmonics the mip removed
+    // (measured: 143 Hz alias -48 dBFS at f0 997 Hz, ARC NMR fail).
+    // 512 keeps >= 11 table samples per highest-harmonic cycle at
+    // the levels where interpolation error folds into audibility.
     int need = 2 * maxHarmonic;
-    if (need < 4)
-        need = 4;
+    if (need < 512)
+        need = 512;
     int len = 4;
     while (len < need)
         len <<= 1;
@@ -79,16 +86,19 @@ bool WavetableBank::buildMipmaps()
         return false;
 
     static const std::vector<int> ladder = buildLadder();
-    frameMips.assign(frames.size(), FrameMips());
-    frameSpectra.assign(frames.size(), {});
+    // Build into temporaries and commit only on success: a partial
+    // build left hasMipmaps()/hasSpectra() true with empty levels,
+    // which the oscillator's morph path would index into.
+    std::vector<FrameMips> newMips(frames.size());
+    std::vector<std::vector<std::complex<float>>> newSpectra(frames.size());
 
     std::vector<std::complex<float>> bins;
     for (size_t f = 0; f < frames.size(); ++f)
     {
         if (!therum::fft::realForward(frames[f].data(), kFrameSize, bins))
             return false;
-        frameSpectra[f] = bins; // retained for spectral morph (piece 4)
-        FrameMips& fm = frameMips[f];
+        newSpectra[f] = bins; // retained for spectral morph (piece 4)
+        FrameMips& fm = newMips[f];
         fm.levels.reserve(ladder.size());
         for (int kMax : ladder)
         {
@@ -98,6 +108,8 @@ bool WavetableBank::buildMipmaps()
             fm.levels.push_back(std::move(level));
         }
     }
+    frameMips = std::move(newMips);
+    frameSpectra = std::move(newSpectra);
     return true;
 }
 

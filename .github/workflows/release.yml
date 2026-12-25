@@ -1,0 +1,111 @@
+name: Release (all OS)
+# Tag-triggered all-OS packaging and public release (Gary order 2026-12-25).
+# macOS universal Catalina DMG first, Windows zip, Linux tar.gz, checksums.
+# Nothing here declares AI use or carries a referral.
+on:
+  push:
+    tags: ["v*"]
+
+env:
+  JUCE_REF: "8.0.11"
+
+jobs:
+  macos:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: juce-framework/JUCE
+          ref: ${{ env.JUCE_REF }}
+          path: JUCE-sdk
+      - name: Build universal (10.15+)
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
+            -DJUCE_DIR="$GITHUB_WORKSPACE/JUCE-sdk" \
+            -DCMAKE_OSX_DEPLOYMENT_TARGET=10.15 \
+            "-DCMAKE_OSX_ARCHITECTURES=x86_64;arm64"
+          cmake --build build --config Release -j 6
+      - name: Package DMG (first macOS artefact)
+        env:
+          VERSION: ${{ github.ref_name }}
+        run: VERSION="${VERSION#v}" ./scripts/package_macos.sh build dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Therum-macOS-release
+          path: dist/
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: juce-framework/JUCE
+          ref: ${{ env.JUCE_REF }}
+          path: JUCE-sdk
+      - name: Build
+        run: |
+          cmake -S . -B build -A x64 -DJUCE_DIR="$env:GITHUB_WORKSPACE/JUCE-sdk"
+          cmake --build build --config Release
+      - name: Package zip
+        shell: pwsh
+        run: ./scripts/package_windows.ps1 -Version ("${{ github.ref_name }}" -replace '^v','') -BuildDir build -OutDir dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Therum-Windows-release
+          path: dist/
+
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: juce-framework/JUCE
+          ref: ${{ env.JUCE_REF }}
+          path: JUCE-sdk
+      - name: Install Linux build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libasound2-dev libx11-dev libxext-dev \
+            libxinerama-dev libxrandr-dev libxcursor-dev libfreetype6-dev \
+            libfontconfig1-dev libgl1-mesa-dev xvfb
+      - name: DSP tests + build
+        run: |
+          make -C Therum-Core-Engine/Tests check
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DJUCE_DIR="$GITHUB_WORKSPACE/JUCE-sdk"
+          cmake --build build --config Release -j "$(nproc)"
+      - name: Package tar.gz
+        env:
+          VERSION: ${{ github.ref_name }}
+        run: VERSION="${VERSION#v}" ./scripts/package_linux.sh build dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Therum-Linux-release
+          path: dist/
+
+  publish-release:
+    needs: [macos, windows, linux]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Combined checksums
+        run: |
+          cd dist
+          sha256sum Therum-* > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+          sha256sum -c SHA256SUMS.txt
+      - name: Create public release
+        uses: softprops/action-gh-release@v2
+        with:
+          draft: false
+          name: Therum ${{ github.ref_name }} — free wavetable synthesizer
+          files: dist/*
+          body_path: docs/RELEASE_NOTES.md

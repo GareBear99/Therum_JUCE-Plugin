@@ -27,12 +27,18 @@ void TherumAttachments::wire(TopBarPanel& topBar, OscPanel& oscPanel, FilterPane
     delayMixAttachment = std::make_unique<SliderAttachment>(apvts, TherumParams::fx_delayMix, fxPanel.getDelayMixSlider());
     reverbMixAttachment = std::make_unique<SliderAttachment>(apvts, TherumParams::fx_reverbMix, fxPanel.getReverbMixSlider());
     distMixAttachment = std::make_unique<SliderAttachment>(apvts, TherumParams::fx_distMix, fxPanel.getDistMixSlider());
+    oscBWtPosAttachment = std::make_unique<SliderAttachment>(apvts, TherumParams::oscB_wtPos, oscPanel.getWtPosBSlider());
+    fmAttachment = std::make_unique<SliderAttachment>(apvts, TherumParams::fmBA, oscPanel.getFmSlider());
+    unisonAAttachment = std::make_unique<SliderAttachment>(apvts, TherumParams::oscA_unison, oscPanel.getUnisonASlider());
 }
 
 void TherumAttachments::clear()
 {
     // Destroy in reverse wire order; each reset detaches from its
     // slider, so every slider must still be alive here.
+    unisonAAttachment.reset();
+    fmAttachment.reset();
+    oscBWtPosAttachment.reset();
     distMixAttachment.reset();
     reverbMixAttachment.reset();
     delayMixAttachment.reset();

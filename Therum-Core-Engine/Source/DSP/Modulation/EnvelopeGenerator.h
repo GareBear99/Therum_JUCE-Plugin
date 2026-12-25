@@ -2,8 +2,9 @@
 class EnvelopeGenerator
 {
 public:
-    void prepare(double sampleRate) { sr = sampleRate; }
+    void prepare(double sampleRate) { sr = (sampleRate > 0.0 && sampleRate < 1.0e7) ? sampleRate : 44100.0; }
     void setADSR(float aMs, float dMs, float s, float rMs);
+    void setAHDSR(float aMs, float hMs, float dMs, float s, float rMs);
     void noteOn();
     void noteOff();
     float process();
@@ -21,6 +22,8 @@ private:
     float sustain = 0.75f;
     float releaseMs = 220.0f;
 
-    int stage = 0; // 0 idle, 1 attack, 2 decay, 3 sustain, 4 release
+    int stage = 0; // 0 idle, 1 attack, 2 decay, 3 sustain, 4 release, 5 hold
     float value = 0.0f;
+    float holdMs = 0.0f;
+    double holdSamplesLeft = 0.0;
 };

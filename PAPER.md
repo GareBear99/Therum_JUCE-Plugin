@@ -4,6 +4,9 @@
 Therum / FreeEQ8 Open-Source DSP Project
 https://github.com/GareBear99/Therum_JUCE-Plugin
 
+
+**Release note (2026-12-25):** Therum v1.0.0 released free for macOS (universal, 10.15+), Windows and Linux — VST3/AU/Standalone as supported, unsigned/not notarized stated plainly. VM matrix zero failures (3,671,612 DSP; 4,843,624 processor-exercise; 2,375,732 processor-integration; 243,872 performance; 8,590 content checks; 30-minute soak finite). Proven-vs-planned labelling below stands.
+
 ---
 
 ## Abstract
@@ -205,6 +208,30 @@ Real audio-correctness bugs already in the scaffold, and their status (2026-11-0
 ---
 
 ## 5. What is proven vs what is planned
+
+### 2026-12-22 modern-engine update (measured, VM headless)
+
+Implemented and measured this pass: stereo unison voice (1–7 copies/osc,
+detune/spread/pan/octave), phase warp (Bend/Sync/PWM/Asym/Flip; amount 0
+identity, verified max diff 0), B→A phase modulation (FM sidebands at
+880+1320 Hz measured 0.081 magnitude vs ~0 dry) and ring modulation, sub
+sine and stereo noise (previously dead parameters), Env2 + 5-shape LFO
+routing to cutoff/wavetable/pitch (Env2 early/late brightness ratio 44.9×
+at 3520 Hz; LFO cutoff RMS swing 2.68×), SVF resonance wired to Q
+(0.7071·17^(reso−0.15)), filter drive, real global distortion/chorus/
+ping-pong delay/Freeverb-style reverb with tails measured after release,
+sample-accurate MIDI, pitch bend, sustain pedal, mono legato glide, DC
+blocker, stereo limiter. Unison-7 stereo correlation 0.53 with level
+compensation ratio 0.95. Extreme patch (16 voices × 14 oscillators + all
+FX) measured 1.47 CPU-seconds per 2 s of audio (74% of one shared VM
+core; Mac figure owed). Suite: 802,894 checks total across core/
+voicefilter/morph/envelope/comb-formant/modern, 0 failures. Demo render
+measured in ARC Audio Bench (peak 0.608, RMS 0.101, stereo, tail rings).
+
+Named limits, unchanged: editor unverified in Live; 4-frame built-in
+bank; granular/spectral/sample return 0; alias −45.8 dBFS worst /
+−33.2 dB ASR at 997 Hz vs Bench −60/−40 thresholds; ladder 1× in voice;
+warp/FM aliasing at extreme settings not yet Bench-measured.
 
 This section is the honesty ledger. Anything labelled **proven** has a cited paper or a cited measurement behind it. Anything labelled **planned** is a design decision this paper makes, to be verified by the measurement plan (§8). Nothing is labelled proven on the strength of this paper alone.
 

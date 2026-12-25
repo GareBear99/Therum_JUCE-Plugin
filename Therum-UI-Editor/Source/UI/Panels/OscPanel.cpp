@@ -41,6 +41,21 @@ OscPanel::OscPanel()
     for (const char* label : TherumMorphChoice::phaseLabels)
         morphPhaseChoices.add(label);
     morphPhaseBox.addItemList(morphPhaseChoices, 1);
+    auto setupKnob = [this](juce::Label& label, juce::Slider& slider, const char* name)
+    {
+        label.setText(name, juce::dontSendNotification);
+        label.setColour(juce::Label::textColourId, juce::Colours::white.withAlpha(0.82f));
+        addAndMakeVisible(label);
+        slider.setSliderStyle(juce::Slider::RotaryHorizontalVerticalDrag);
+        slider.setTextBoxStyle(juce::Slider::TextBoxBelow, false, 56, 18);
+        slider.setColour(juce::Slider::rotarySliderFillColourId, juce::Colour::fromRGB(0, 246, 255));
+        slider.setColour(juce::Slider::thumbColourId, juce::Colour::fromRGB(255, 79, 216));
+        addAndMakeVisible(slider);
+    };
+    setupKnob(wtBLabel, wtPosB, "WT Pos B");
+    setupKnob(fmLabel, fm, "FM B>A");
+    setupKnob(unisonLabel, unisonA, "Unison A");
+
     for (auto* b : { &morphModeBox, &morphPhaseBox })
     {
         b->setColour(juce::ComboBox::backgroundColourId, juce::Colour::fromRGB(20, 26, 48));
@@ -67,7 +82,18 @@ void OscPanel::resized()
     // rows below, the same trade the FilterPanel made for its type
     // selector (knob row 160 -> 128). Total: 24 + 6 + 18 + 110 + 6
     // + 18 + 26 = 208 of the 214 available in the 258 px hero slot.
-    wtPos.setBounds(area.removeFromTop(110).removeFromLeft(120));
+    {
+        auto knobRow = area.removeFromTop(110);
+        auto cell = [&knobRow]() {
+            auto c = knobRow.removeFromLeft(110);
+            knobRow.removeFromLeft(8);
+            return c;
+        };
+        wtPos.setBounds(cell());
+        auto bCell = cell(); wtBLabel.setBounds(bCell.removeFromTop(18)); wtPosB.setBounds(bCell);
+        auto fCell = cell(); fmLabel.setBounds(fCell.removeFromTop(18)); fm.setBounds(fCell);
+        auto uCell = cell(); unisonLabel.setBounds(uCell.removeFromTop(18)); unisonA.setBounds(uCell);
+    }
     area.removeFromTop(6);
     auto labelRow = area.removeFromTop(18);
     auto leftLabel = labelRow.removeFromLeft((labelRow.getWidth() - 10) / 2);

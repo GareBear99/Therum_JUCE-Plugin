@@ -130,14 +130,17 @@ WavImportResult importWav(WavetableBank& bank, const uint8_t* data,
         result.error = "no channels";
         return result;
     }
-    const int bytesPerSample = (bitsPerSample + 7) / 8;
-    if ((format == 1 && bytesPerSample != 2 && bytesPerSample != 3
-         && bytesPerSample != 4)
-        || (format == 3 && bytesPerSample != 4))
+    // Exact depths only: a 20-bit file in 3-byte containers would
+    // otherwise be silently misdecoded as 24-bit.
+    if ((format == 1 && bitsPerSample != 16 && bitsPerSample != 24
+         && bitsPerSample != 32)
+        || (format == 3 && bitsPerSample != 32)
+        || channels > 64)
     {
         result.error = "unsupported bit depth";
         return result;
     }
+    const int bytesPerSample = bitsPerSample / 8;
     const int frameBytes = bytesPerSample * channels;
     if (frameBytes <= 0 || wavDataSize % (size_t)frameBytes != 0)
     {

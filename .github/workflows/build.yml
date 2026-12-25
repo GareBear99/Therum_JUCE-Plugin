@@ -1,0 +1,99 @@
+name: Build (all platforms)
+# Therum v1.0.0. This workflow proves the tree builds on
+# macOS (universal, Catalina 10.15+), Windows and Linux; it publishes nothing.
+# JUCE is fetched pinned in CI (not vendored). JUCE_REF is set to the
+# >= 8.0.11 line for the cleanest VST3 SDK licence route; Gary's JUCE
+# (see docs/LICENCE-DECISIONS.md).
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+env:
+  JUCE_REF: "8.0.11"
+
+jobs:
+  macos:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch pinned JUCE
+        uses: actions/checkout@v4
+        with:
+          repository: juce-framework/JUCE
+          ref: ${{ env.JUCE_REF }}
+          path: JUCE-sdk
+      - name: Configure (universal, deployment 10.15)
+        run: >
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          -DJUCE_DIR="$GITHUB_WORKSPACE/JUCE-sdk"
+          -DCMAKE_OSX_DEPLOYMENT_TARGET=10.15
+          "-DCMAKE_OSX_ARCHITECTURES=x86_64;arm64"
+      - name: Build VST3 + AU + Standalone
+        run: cmake --build build --config Release -j 6
+      - name: Verify universal + minos 10.15 on every bundle
+        run: |
+          set -euo pipefail
+          for b in VST3/Therum.vst3 AU/Therum.component Standalone/Therum.app; do
+            bin=$(find "build/Therum_artefacts/Release/$b/Contents/MacOS" -type f | head -1)
+            echo "$b: $(lipo -archs "$bin")"
+            lipo -archs "$bin" | grep -q x86_64
+            lipo -archs "$bin" | grep -q arm64
+            otool -l "$bin" | grep -A3 LC_BUILD_VERSION | grep -q "minos 10.15"
+          done
+      - name: Upload artefacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: Therum-macOS-artefacts
+          path: build/Therum_artefacts/Release/
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch pinned JUCE
+        uses: actions/checkout@v4
+        with:
+          repository: juce-framework/JUCE
+          ref: ${{ env.JUCE_REF }}
+          path: JUCE-sdk
+      - name: Configure
+        run: cmake -S . -B build -A x64 -DJUCE_DIR="$env:GITHUB_WORKSPACE/JUCE-sdk"
+      - name: Build VST3 + Standalone
+        run: cmake --build build --config Release
+      - name: Upload artefacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: Therum-Windows-artefacts
+          path: build/Therum_artefacts/Release/
+
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch pinned JUCE
+        uses: actions/checkout@v4
+        with:
+          repository: juce-framework/JUCE
+          ref: ${{ env.JUCE_REF }}
+          path: JUCE-sdk
+      - name: Install Linux build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libasound2-dev libx11-dev libxext-dev \
+            libxinerama-dev libxrandr-dev libxcursor-dev libfreetype6-dev \
+            libfontconfig1-dev libgl1-mesa-dev xvfb
+      - name: Framework-free DSP tests
+        run: make -C Therum-Core-Engine/Tests check
+      - name: Configure
+        run: >
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          -DJUCE_DIR="$GITHUB_WORKSPACE/JUCE-sdk"
+      - name: Build VST3 + Standalone
+        run: cmake --build build --config Release -j "$(nproc)"
+      - name: Upload artefacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: Therum-Linux-artefacts
+          path: build/Therum_artefacts/Release/

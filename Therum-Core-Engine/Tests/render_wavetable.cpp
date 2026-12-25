@@ -1,4 +1,4 @@
-// Render harness: renders the wavetable oscillator to a 16-bit mono WAV
+// Render harness: renders the wavetable oscillator to a float mono WAV
 // so the ARC Audio Bench can measure it (paper section 7, the alias
 // test). This is a test tool, not DSP: it links the framework-free DSP
 // files directly, like test_core.
@@ -40,26 +40,31 @@ static void putTag(std::vector<uint8_t>& out, const char* t)
 static bool writeWav(const char* path, const std::vector<float>& samples,
                      int sampleRate)
 {
+    // 32-bit float, never clamped: a band-limited saw peaks at
+    // ~1.14 (Gibbs), and the old 16-bit clamp hard-clipped it,
+    // generating alias energy that was the harness's, not the
+    // oscillator's (143 Hz alias -53 dBFS, ARC NMR fail). The Bench
+    // reads IEEE-float WAV.
     std::vector<uint8_t> wav;
-    const uint32_t dataBytes = (uint32_t)samples.size() * 2;
+    const uint32_t dataBytes = (uint32_t)samples.size() * 4;
     putTag(wav, "RIFF");
     putU32(wav, 36 + dataBytes);
     putTag(wav, "WAVE");
     putTag(wav, "fmt ");
     putU32(wav, 16);
-    putU16(wav, 1); // PCM
+    putU16(wav, 3); // IEEE float
     putU16(wav, 1); // mono
     putU32(wav, (uint32_t)sampleRate);
-    putU32(wav, (uint32_t)(sampleRate * 2));
-    putU16(wav, 2); // block align
-    putU16(wav, 16);
+    putU32(wav, (uint32_t)(sampleRate * 4));
+    putU16(wav, 4); // block align
+    putU16(wav, 32);
     putTag(wav, "data");
     putU32(wav, dataBytes);
     for (float s : samples)
     {
-        float clamped = s < -1.0f ? -1.0f : (s > 1.0f ? 1.0f : s);
-        const int16_t v = (int16_t)std::lround(clamped * 32767.0f);
-        putU16(wav, (uint16_t)v);
+        uint32_t u;
+        std::memcpy(&u, &s, 4);
+        putU32(wav, u);
     }
     FILE* f = std::fopen(path, "wb");
     if (f == nullptr)

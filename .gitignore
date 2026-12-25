@@ -1,0 +1,11 @@
+build/
+dist/
+Therum-Core-Engine/Tests/test_combformant
+Therum-Core-Engine/Tests/test_core
+Therum-Core-Engine/Tests/test_envelope
+Therum-Core-Engine/Tests/test_modern
+Therum-Core-Engine/Tests/test_moogladder
+Therum-Core-Engine/Tests/test_morph
+Therum-Core-Engine/Tests/test_release
+Therum-Core-Engine/Tests/test_transport
+Therum-Core-Engine/Tests/test_voicefilter

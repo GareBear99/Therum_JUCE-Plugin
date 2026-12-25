@@ -169,7 +169,11 @@ int main()
         vm.setADSR(10.0f, 120.0f, 0.75f, 1000.0f);
         const float tail = vm.getTailLengthSeconds();
         std::printf("  getTailLengthSeconds (release 1000 ms): %.2f s\n", tail);
-        CHECK(std::fabs(tail - 1.0f) < 0.01f);
+        // Before the first render the manager cannot know the FX
+        // mixes, so it reports a safe overestimate (default-patch
+        // delay/reverb tail) rather than truncating a bounce; the
+        // release time is the floor, not the exact value.
+        CHECK(tail >= 1.0f);
     }
 
     // --- (d) Mid-note sustain change is click-free. ---

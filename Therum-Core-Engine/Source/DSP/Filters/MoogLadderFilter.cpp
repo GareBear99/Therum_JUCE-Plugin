@@ -4,7 +4,7 @@
 
 void MoogLadderFilter::prepare(double sampleRate)
 {
-    sr = sampleRate;
+    sr = (sampleRate > 0.0 && sampleRate < 1.0e7) ? sampleRate : 44100.0;
     osFactor = kDefaultOversampling;
     cutoff = -1.0f; // force the coefficients to be recomputed on first use
     reso = -1.0f;
@@ -85,6 +85,10 @@ void MoogLadderFilter::updateK()
 
 float MoogLadderFilter::processOversampled(float xIn)
 {
+    if (!std::isfinite(xIn))
+        xIn = 0.0f;
+    if (!std::isfinite(x1 + x2 + x3 + x4))
+        reset();
     const double u = (double)xIn;
 
     // Forward-Euler update: all five tanh terms are evaluated at

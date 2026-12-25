@@ -1,4 +1,5 @@
 #include "WavetableBank.h"
+#include <algorithm>
 #include <cmath>
 
 const std::vector<float> WavetableBank::kEmptyTable;
@@ -37,10 +38,15 @@ void WavetableBank::resampleToFrame(const float* samples, int length,
     out.resize((size_t)kFrameSize);
     if (length <= 0 || samples == nullptr)
         return;
+    // Imported float WAVs can carry NaN/Inf/huge samples; one such
+    // sample would poison every mip level and the output forever.
+    auto clean = [](float x) {
+        return std::isfinite(x) ? std::clamp(x, -4.0f, 4.0f) : 0.0f;
+    };
     if (length == kFrameSize)
     {
         for (int i = 0; i < kFrameSize; ++i)
-            out[(size_t)i] = samples[i];
+            out[(size_t)i] = clean(samples[i]);
         return;
     }
     // Linear resample of one periodic cycle. The source is treated as
@@ -51,7 +57,7 @@ void WavetableBank::resampleToFrame(const float* samples, int length,
         const int i0 = (int)pos % length;
         const int i1 = (i0 + 1) % length;
         const float frac = pos - (float)((int)pos);
-        out[(size_t)i] = samples[i0] + (samples[i1] - samples[i0]) * frac;
+        out[(size_t)i] = clean(samples[i0] + (samples[i1] - samples[i0]) * frac);
     }
 }
 

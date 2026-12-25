@@ -1,0 +1,8 @@
+THERUM v<VERSION> — FREE. No activation, no licence key, no account.
+macOS 10.15 Catalina or later, Intel and Apple silicon (universal).
+INSTALL: VST3 -> ~/Library/Audio/Plug-Ins/VST3/ ; AU -> ~/Library/Audio/Plug-Ins/Components/ ; Standalone -> drag Therum.app to Applications. (System-wide: /Library/Audio/Plug-Ins/... )
+Then rescan plug-ins in your DAW. If AU does not appear, restart DAW; check: auval -v aumu Thrm GB99
+Windows: VST3 -> C:\Program Files\Common Files\VST3\ ; Standalone -> run Therum.exe from extracted folder.
+Linux: VST3 -> ~/.vst3/ ; Standalone -> run ./Therum from extracted folder.
+Verify download: SHA256SUMS.txt beside the download. Report problems: <repo issues URL> with version, OS, DAW, format.
+<Signing statement: notarized Developer ID build / OR exact Gatekeeper right-click-Open steps — fill truthfully.>

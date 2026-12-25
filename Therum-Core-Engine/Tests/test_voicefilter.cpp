@@ -443,7 +443,9 @@ int main()
         SvfFilter svfRef;
         svfRef.prepare(kSr);
         svfRef.setType(SvfFilter::Type::LowPass);
-        svfRef.setQ(0.7071f);
+        // VoiceFilter maps reso 0.2 to SVF Q (2026-12-22: reso knob
+        // wired in SVF types, Q = 0.7071 * 17^(reso-0.15)).
+        svfRef.setQ(0.7071f * std::pow(17.0f, 0.2f - 0.15f));
         svfRef.setDrive(0.0f);
         svfRef.setCutoff(1000.0f);
         svfRef.reset();
@@ -818,12 +820,13 @@ int main()
     // type in the UI, crossfades and lands on the ladder.
     std::printf("\n-- (i) UI selector path (FilterTypeChoice) --\n");
     {
-        // (i1) The labels are the five choice strings, in order.
-        CHECK(TherumFilterChoice::count == 5);
+        // (i1) The labels are the seven choice strings, in order
+        // (Comb/Formant appended 2026-12-17, indices 5/6).
+        CHECK(TherumFilterChoice::count == 7);
         CHECK(TherumFilterChoice::defaultIndex == 0);
-        const char* expectedLabels[5] =
-            { "Low Pass", "High Pass", "Band Pass", "Notch", "Ladder" };
-        for (int i = 0; i < 5; ++i)
+        const char* expectedLabels[7] =
+            { "Low Pass", "High Pass", "Band Pass", "Notch", "Ladder", "Comb", "Formant" };
+        for (int i = 0; i < 7; ++i)
             CHECK(std::strcmp(TherumFilterChoice::labels[(size_t)i], expectedLabels[i]) == 0);
         std::printf("  labels: \"%s\", \"%s\", \"%s\", \"%s\", \"%s\" (default index %d)\n",
                     TherumFilterChoice::labels[0], TherumFilterChoice::labels[1],
@@ -837,17 +840,19 @@ int main()
         CHECK(TherumFilterChoice::typeFromIndex(2) == TherumFilterType::BandPass);
         CHECK(TherumFilterChoice::typeFromIndex(3) == TherumFilterType::Notch);
         CHECK(TherumFilterChoice::typeFromIndex(4) == TherumFilterType::Ladder);
+        CHECK(TherumFilterChoice::typeFromIndex(5) == TherumFilterType::Comb);
+        CHECK(TherumFilterChoice::typeFromIndex(6) == TherumFilterType::Formant);
         CHECK(TherumFilterChoice::typeFromIndex(-1) == TherumFilterType::LowPass);
-        CHECK(TherumFilterChoice::typeFromIndex(5) == TherumFilterType::LowPass);
+        CHECK(TherumFilterChoice::typeFromIndex(7) == TherumFilterType::LowPass);
         CHECK(TherumFilterChoice::typeFromIndex(99) == TherumFilterType::LowPass);
 
         // (i3) The map inverts exactly: a saved index restores
-        // the same type. Comb / Formant have no index.
-        for (int i = 0; i < 5; ++i)
+        // the same type, Comb/Formant included.
+        for (int i = 0; i < 7; ++i)
             CHECK(TherumFilterChoice::indexFromType(TherumFilterChoice::typeFromIndex(i)) == i);
-        CHECK(TherumFilterChoice::indexFromType(TherumFilterType::Comb) == -1);
-        CHECK(TherumFilterChoice::indexFromType(TherumFilterType::Formant) == -1);
-        std::printf("  mapping + round-trip: 5 indices, 3 out-of-range fallbacks, exact inverse\n");
+        CHECK(TherumFilterChoice::indexFromType(TherumFilterType::Comb) == 5);
+        CHECK(TherumFilterChoice::indexFromType(TherumFilterType::Formant) == 6);
+        std::printf("  mapping + round-trip: 7 indices, 3 out-of-range fallbacks, exact inverse\n");
     }
     {
         // (i4) The processor's per-block path, simulated: a note

@@ -4,7 +4,7 @@
 
 void SvfFilter::prepare(double sampleRate)
 {
-    sr = sampleRate;
+    sr = (sampleRate > 0.0 && sampleRate < 1.0e7) ? sampleRate : 44100.0;
     cutoff = -1.0f; // force the coefficients to be recomputed on first use
     q = -1.0f;
     drive = 0.0f;
@@ -109,6 +109,10 @@ void SvfFilter::updateMix()
 
 float SvfFilter::process(float xIn)
 {
+    if (!std::isfinite(xIn))
+        xIn = 0.0f;
+    if (!std::isfinite(ic1eq) || !std::isfinite(ic2eq))
+        reset();
     double x = (double)xIn;
 
     if (drive > 0.0f)
