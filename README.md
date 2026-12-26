@@ -28,23 +28,23 @@ Therum is TizWildin Entertainment's free wavetable synthesizer: a Serum-exact la
 
 ![Therum OSC page](assets/therum-osc.png)
 
-*Therum OSC page — OSC A/B wavetable lines in cyan and magenta, SUB/NOISE, FILTER 1, macros, ENV 1–4, LFO 1–6, VELO/VOICING and the keyboard strip, in the original Therum colours.*
+*Therum OSC page, captured from the shipped v1.0.0 Standalone build — OSC A/B wavetable lines in cyan and magenta, SUB/NOISE, FILTER 1, macros, ENV 1–4, LFO 1–6, VELO/VOICING and the keyboard strip, in the original Therum colours.*
 
 ![Therum FX page](assets/therum-fx.png)
 
-*Therum FX page.*
+*Therum FX page, captured from the shipped v1.0.0 Standalone build.*
 
 ![Therum MATRIX page](assets/therum-matrix.png)
 
-*Therum MATRIX page — modulation routing in one place.*
+*Therum MATRIX page, captured from the shipped v1.0.0 Standalone build — modulation routing in one place.*
 
 ![Therum Living Reactor add-on](assets/therum-reactor.png)
 
-*Living Reactor add-on — Genome Breeder and ARC Guard. An add-on tab, not a replacement for the main frame.*
+*Living Reactor add-on, captured from the shipped v1.0.0 Standalone build — Genome Breeder and ARC Guard. An add-on tab, not a replacement for the main frame.*
 
 ![Therum working through its pages](assets/therum-working.gif)
 
-*Therum working through OSC → FX → MATRIX → REACTOR → OSC.*
+*Therum working through OSC → FX → MATRIX → REACTOR → OSC, captured from the shipped v1.0.0 Standalone build.*
 
 ### ⬇️ Download Now — Free
 
@@ -227,7 +227,7 @@ Mipmapped wavetable engine with Hermite interpolation and spectral morph; SVF, l
 - `Therum-Core-Engine/` — DSP core, editor, presets, tests
 - `docs/` — release notes, checklist, submission tracker, licence decisions
 - `scripts/` — packaging and release verification
-- `assets/` — README screenshots and GIF of the exact approved editor
+- `assets/` — README screenshots and GIF captured from the shipped v1.0.0 Standalone build
 
 ## 🎛️ Position in the Lineup
 
