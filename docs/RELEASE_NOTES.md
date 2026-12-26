@@ -13,7 +13,6 @@ licence key, no account.
 - **Linux (x86_64):** `Therum-v1.0.0-Linux.tar.gz` — VST3 / Standalone
 - `SHA256SUMS.txt` — verify your download before installing.
 
-Website: https://garebear99.github.io/Therum_JUCE-Plugin/
 
 ## Install
 

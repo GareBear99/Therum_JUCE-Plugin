@@ -9,7 +9,6 @@
 
 ## DOWNLOAD NOW — Therum v1.0.0 (free)
 
-Website: https://garebear99.github.io/Therum_JUCE-Plugin/ ·
 Release: https://github.com/GareBear99/Therum_JUCE-Plugin/releases/tag/v1.0.0
 
 - **macOS 10.15 Catalina or later, Intel + Apple silicon (universal):**
