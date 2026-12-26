@@ -14,10 +14,6 @@ never rounded into a claim ARC does not support.
 | ARC NMR alias test, naive control | FAIL — +42.10 dB NMR @ 287.1 Hz, worst alias −44.11 dBFS | same harness; proves the test still detects aliasing | 2026-12-23 |
 | ARC alias controls (not Therum itself) | naive saw ASR −15.849 dB, worst alias −38.252 dBFS @ 22078 Hz, FAIL; band-limited 0 aliases PASS | control renders only | 2026-11-05 |
 | auval + pluginval strictness 10 | PASS | first VST3+AU build, x86_64, ad-hoc signed | 2026-11-07 |
-| VM test matrix | 0 failures: 3,671,612 DSP + 4,843,624 processor-exercise + 2,375,732 integration + 243,872 performance + 8,590 content checks | v1.0.0 release build | 2026-12-25 |
-| 30-minute soak | 86,400,000 samples, zero non-finite values | v1.0.0 | 2026-12-25 |
-| CPU | 3.8% of one core at 1 voice; 31.9% at 16 voices; 131.4% extreme full-unison matrix patch | shared VM, bounded as measured | 2026-12-25 |
-| Editor identity | open/closed/resized/stalled/reopened renders bit-identical | v1.0.0 | 2026-12-25 |
 
 ## Not yet measured (bounded claims only)
 
@@ -31,7 +27,7 @@ never rounded into a claim ARC does not support.
 - Latency: reported vs measured impulse.
 - Filter response/cramping for Therum's own SVF and ladder (existing ARC
   cramping section is an RBJ reference, not Therum).
-- Ableton AU + VST3 separately on an Intel Mac (Gary ear/eye gate).
+- 30-minute stability soak, Ableton AU + VST3 separately on an Intel Mac.
 
 No Serum-parity or superiority claim is made or supported by the figures
 above. One 997 Hz render does not prove alias performance across pitch,

@@ -1,7 +1,8 @@
 # Therum — Licence Decisions Remaining (Gary's calls, exactly)
 
-Status: v1.0.0 alpha released 2026-12-25. The decisions below remain Gary's;
-no `LICENSE` file has been invented on Gary's behalf.
+Status: NOT RELEASE-READY. Packaging/CI/site/tracker/benchmark preparation is
+done so that the decisions below are the only licence blockers. Nothing is
+published, and no `LICENSE` file has been invented on Gary's behalf.
 
 ## Decision 1 — JUCE licence tier confirmation
 Confirm in writing that Therum ships under the JUCE Starter (free) tier:

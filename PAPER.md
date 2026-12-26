@@ -5,7 +5,7 @@ Therum / FreeEQ8 Open-Source DSP Project
 https://github.com/GareBear99/Therum_JUCE-Plugin
 
 
-**Release note (2026-12-25, updated 2026-12-26):** Therum is a flagship plugin; this repository and its releases are its public home, with no separate website. Sound View Short: https://youtube.com/shorts/Nfc6rRZfleU. Repository licence remains Gary's decision. **Original release note:** Therum v1.0.0 released free for macOS (universal, 10.15+), Windows and Linux — VST3/AU/Standalone as supported, unsigned/not notarized stated plainly. VM matrix zero failures (3,671,612 DSP; 4,843,624 processor-exercise; 2,375,732 processor-integration; 243,872 performance; 8,590 content checks; 30-minute soak finite). Proven-vs-planned labelling below stands.
+**Release note (2026-12-25):** Therum v1.0.0 released free for macOS (universal, 10.15+), Windows and Linux — VST3/AU/Standalone as supported, unsigned/not notarized stated plainly. VM matrix zero failures (3,671,612 DSP; 4,843,624 processor-exercise; 2,375,732 processor-integration; 243,872 performance; 8,590 content checks; 30-minute soak finite). Proven-vs-planned labelling below stands.
 
 ---
 
@@ -474,4 +474,4 @@ A claim in this paper is not a result until the test in this section produces a 
 
 ---
 
-*Therum paper, v1.2 — 2026-12-26 (v1.0.0 alpha released 2026-12-25; historical inventory below labelled by date). Originally v1.1 — 2026-11-07. Updated: Therum now builds as a plugin (VST3 + AU, first compiled 2026-11-07), loads in Ableton Live 12 Lite, and sounds (proven). The editor is broken (the blocker). The JUCE version is the FREE tier; the iPlug2 version is the FULL/PRO tier, built in parallel. The DSP in §§4–5 remains a specification to be built and measured (§§6–7) where not yet built; §3 states what is built and measured. The numbers that are Therum's are Therum's measurements; every other number in this paper belongs to the paper cited next to it.*
+*Therum paper, v1.1 — 2026-11-07. Updated: Therum now builds as a plugin (VST3 + AU, first compiled 2026-11-07), loads in Ableton Live 12 Lite, and sounds (proven). The editor is broken (the blocker). The JUCE version is the FREE tier; the iPlug2 version is the FULL/PRO tier, built in parallel. The DSP in §§4–5 remains a specification to be built and measured (§§6–7) where not yet built; §3 states what is built and measured. The numbers that are Therum's are Therum's measurements; every other number in this paper belongs to the paper cited next to it.*
