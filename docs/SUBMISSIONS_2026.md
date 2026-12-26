@@ -8,10 +8,10 @@ Therum v1.0.0 released 2026-12-25 on Gary order, all OS.
 
 | Route | Type | Status | Date | URL/evidence | Next step |
 |---|---|---|---|---|---|
-| GitHub release (GareBear99/Therum_JUCE-Plugin) | release | v1.0.0 tag pushed, all-OS CI publishes DMG/ZIP/tar.gz + SHA256SUMS | 2026-12-25 | https://github.com/GareBear99/Therum_JUCE-Plugin/releases/tag/v1.0.0 | verify assets live, then submissions |
+| GitHub release (GareBear99/Therum_JUCE-Plugin) | release | v1.0.0 published and verified live: macOS DMG, Windows ZIP, Linux tar.gz, SHA256SUMS and sidecars; DMG checksum/mount verified on Gary Mac | 2026-12-25 | https://github.com/GareBear99/Therum_JUCE-Plugin/releases/tag/v1.0.0 | Gary Mac/Ableton test |
 | Therum website | site | none — Gary directed Therum does not get a website; GitHub repo/release only | 2026-12-25 | https://github.com/GareBear99/Therum_JUCE-Plugin | no Pages site |
 | itch.io free listing | store | not started (Gary directs) | | | custom theme, 10 tags, preview GIFs as screenshots, No AI |
 | KVR product database | directory | not started | | | after release |
 | Rekkerd / Bedroom Producers Blog | editorial | not started | | | after release, proven facts only |
 | OpenAudio / awesome lists | registry/PR | not started | | | check duplicates first |
-| YouTube / Bluesky / Threads / Nostr / dev.to | promo | not started | | | every post links the download + repo |
+| YouTube Short | promo | published public, checks no issues | 2026-12-25 | https://youtube.com/shorts/Nfc6rRZfleU | Bluesky / Threads / Nostr / dev.to next, every post links download + repo |
